@@ -1,0 +1,21 @@
+{
+  "name": "whole-dashboard-factcheck-via-parallel-cluster-agents",
+  "description": "Audit a whole live data-dashboard for numbers correctness AND language fit in one synchronous ~30–45 min round of parallel research subagents — the methodology spine of dashboard-audit-toolkit.",
+  "version": "1.0.0",
+  "author": {
+    "name": "wan-huiyan"
+  },
+  "repository": "https://github.com/wan-huiyan/dashboard-audit-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "claude-code-skill",
+    "dashboard-audit",
+    "fact-checking",
+    "parallel-agents",
+    "subagents",
+    "data-dashboard",
+    "language-audit",
+    "synchronous-audit"
+  ]
+}

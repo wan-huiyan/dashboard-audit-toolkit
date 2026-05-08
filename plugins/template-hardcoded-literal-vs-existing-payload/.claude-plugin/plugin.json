@@ -1,0 +1,20 @@
+{
+  "name": "template-hardcoded-literal-vs-existing-payload",
+  "description": "Diagnose 'the page renders the wrong number even though the backend payload has been correct for months' — the most common fact-check fix-shape (consumer not wired to producer).",
+  "version": "1.0.0",
+  "author": {
+    "name": "wan-huiyan"
+  },
+  "repository": "https://github.com/wan-huiyan/dashboard-audit-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "claude-code-skill",
+    "dashboard-audit",
+    "fact-checking",
+    "template-rendering",
+    "payload-wiring",
+    "consumer-producer",
+    "fix-pattern"
+  ]
+}
