@@ -8,8 +8,9 @@ description: |
   "fact-check the numbers", "make sure the copy lands for X audience" or "do a
   whole dashboard audit"; when a page shows a different number from the query or
   payload behind it; when a KPI label does not match its SQL; or when someone asks
-  what a metric "means" or pushes back on a definition. For 6 or more pages it
-  splits the work across parallel agents.
+  what a metric "means", pushes back on a definition, or wants to "explain this
+  dashboard to a client" in a tooltip, email or methodology note. For 6 or more
+  pages it splits the work across parallel agents.
 author: wan-huiyan + Claude Code
 version: 2.0.0
 date: 2026-12-23
