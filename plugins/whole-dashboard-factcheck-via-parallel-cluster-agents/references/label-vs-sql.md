@@ -45,7 +45,7 @@ Quote the SQL aggregation (`COUNT(*)`, `SUM`, `COUNT(DISTINCT)`) and the **compl
 
 For every UI toggle on the page (segment pills, lookback buttons, segment filters), check:
 - Does the toggle pass into this query as a parameter?
-- Does the toggle change a column reference (e.g. `_suppressed_col(suffix)`, `_score_col(suffix)`)?
+- Does the toggle change a column reference (e.g. a helper such as `column_for(segment)`)?
 - Does the toggle affect the `WHERE` predicate or the date arithmetic?
 
 If yes to any, the definition must say: *"This number changes when you toggle X."* Otherwise readers will assume the count is global.

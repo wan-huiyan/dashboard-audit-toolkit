@@ -14,7 +14,7 @@ All of:
 2. The audit shows a specific tile / cell / heading rendering a value that does NOT match the payload row's value.
 3. The template source for that tile shows a literal (e.g. `~500`, `40 input signals`, `8,000 deduped`), not a `{{ variable }}` accessor.
 4. `git blame` on the literal points at an old PR that mass-edited copy; subsequent PRs in the area touched OTHER content (historical rates, headline wording, layout) but never came back to wire the headline integer.
-5. A SISTER tile on the SAME page (e.g. A8, A9 in a series A1–A9) DOES read the payload correctly — proves the wiring pattern is supported, just unused for the broken tiles.
+5. A SISTER tile on the SAME page (e.g. T8, T9 in a series T1–T9) DOES read the payload correctly — proves the wiring pattern is supported, just unused for the broken tiles.
 
 The strongest signal: the audit can produce a per-tile table where columns are `Element / Source (template-literal vs payload-derived) / Claimed / Actual (BQ)` — and ALL the offenders cluster at "template-literal" while the OK ones are "payload-derived."
 
@@ -26,13 +26,13 @@ Don't fix the first one you find. Do a per-tile classification first:
 
 ```
 | Element              | Source           | Claimed | Actual (payload) | Verdict |
-| A1 cohort tile       | hardcoded        | ~500    | 60               | ❌      |
-| A2 cohort tile       | hardcoded        | ~200    | 204              | ✅ ish  |
-| A8 lede              | payload-derived  | (live)  | 610              | ✅      |
-| A9 metric            | payload-derived  | (live)  | 1,480            | ✅      |
+| T1 cohort tile       | hardcoded        | ~500    | 60               | ❌      |
+| T2 cohort tile       | hardcoded        | ~200    | 204              | ✅ ish  |
+| T8 lede              | payload-derived  | (live)  | 610              | ✅      |
+| T9 metric            | payload-derived  | (live)  | 1,480            | ✅      |
 ```
 
-The pattern is clear: A1–A7 are unwired; A8/A9 already work. The fix is "extend the wiring pattern A8/A9 use to A1–A7."
+The pattern is clear: T1–T7 are unwired; T8/T9 already work. The fix is "extend the wiring pattern T8/T9 use to T1–T7."
 
 ### Step 2: Confirm the payload exists and is fresh
 
@@ -41,7 +41,7 @@ The pattern is clear: A1–A7 are unwired; A8/A9 already work. The fix is "exten
 SELECT payload_key, scoring_date, built_at,
        JSON_VALUE(payload, '$.cohort_size') AS cohort_size
 FROM `proj.dataset.payload_table`
-WHERE payload_key LIKE 'actions_cohort_top25__%'
+WHERE payload_key LIKE 'tile_name__%'
   AND scoring_date = (SELECT MAX(scoring_date) FROM `proj.dataset.payload_table`);
 ```
 
@@ -59,7 +59,7 @@ Two paths:
 # app.py (or equivalent)
 def page_route():
     cohort_sizes = {
-        aid: _cohort_size(aid) for aid in ("a1", "a2", "a3", "a4", "a5")
+        aid: _cohort_size(aid) for aid in ("t1", "t2", "t3", "t4", "t5")
     }
     return render_template("page.html", cohort_sizes=cohort_sizes, ...)
 ```
@@ -67,7 +67,7 @@ def page_route():
 ```html
 <!-- page.html -->
 <div class="metric-cohort">
-  <strong>{% if cohort_sizes and cohort_sizes.a1 %}{{ "{:,}".format(cohort_sizes.a1) }}{% else %}—{% endif %}</strong>
+  <strong>{% if cohort_sizes and cohort_sizes.t1 %}{{ "{:,}".format(cohort_sizes.t1) }}{% else %}—{% endif %}</strong>
   customers
 </div>
 ```

@@ -18,7 +18,7 @@ Use when ALL of:
 4. The deliverable is a **report-only first**, not "fix everything immediately" — let the user triage.
 5. You have **non-trivial data access** (BQ project, DB read-replica, payload table) so subagents can probe live values, not just reason about templates.
 
-NOT for: single-page polish (use `client-readiness-pass-on-rendered-html`), plan/requirements docs (use `document-review`), adversarial debate on a design (use `agent-review-panel`), single-metric semantics (`dashboard-metric-label-vs-sql-definition`).
+NOT for: single-page polish (use `client-readiness-pass-on-rendered-html`), plan/requirements docs (use `document-review`), adversarial debate on a design (use `agent-review-panel`), single-metric semantics ([label-vs-sql.md](label-vs-sql.md)).
 
 ## Solution
 
@@ -28,11 +28,11 @@ NOT for: single-page polish (use `client-readiness-pass-on-rendered-html`), plan
 # Map every user-facing route + the data sources behind them
 grep -nE "@app\.route|@bp\.route" <app-entry>.py | head -40
 ls <templates-dir>/*.html | wc -l
-grep -nE "FROM \`|cached_payload\(" <app-entry>.py | head -30
+grep -nE "FROM \`|<cache_accessor>\(" <app-entry>.py | head -30
 ```
 
 Also identify:
-- The **payload / cache table** that templates read from (e.g. `dashboard.dashboard_payloads_v1`)
+- The **payload / cache table** that templates read from (e.g. `reporting.dashboard_cache`)
 - The **source-of-truth tables** that the payload is derived from
 - The **freshness model** (cron bake? live query? mixed?)
 - The **PRODUCT.md** equivalent (read it; do not skip)
@@ -163,7 +163,7 @@ The audit's value is verifiable post-hoc:
 
 - **The audit doc itself is reusable** as the source-of-truth for follow-up work. Reference it in tracker entries, in fix-PR bodies, in handoff docs. Keep it editable: add a "Status update" footnote at the top after each fix PR merges so future readers see what's closed vs open.
 
-- **AI-generated content (LLM narrative blocks, generated insights) is the highest fact-check risk.** The numbers usually compute correctly; the labels and mechanism descriptions are where hallucination lands. Always include LLM-generated payloads in the audit even if they live on pages outside their immediate route (e.g. `ai_insights_cards` baked into a separate payload but rendered on /overview).
+- **AI-generated content (LLM narrative blocks, generated insights) is the highest fact-check risk.** The numbers usually compute correctly; the labels and mechanism descriptions are where hallucination lands. Always include LLM-generated payloads in the audit even if they live on pages outside their immediate route (for example generated cards stored separately and shown on another page).
 
 ## References
 
