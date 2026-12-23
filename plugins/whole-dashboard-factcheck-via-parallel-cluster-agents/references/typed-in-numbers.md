@@ -1,35 +1,10 @@
----
-name: template-hardcoded-literal-vs-existing-payload
-description: |
-  Diagnose "the dashboard shows the wrong number even though the backend
-  payload has been correct for months." Use when: (1) auditing rendered
-  numbers against a baked / cached / pre-aggregated payload table, (2)
-  finding that the payload row in BQ / Redis / KV has the right value but
-  the template renders a stale hardcoded literal (e.g. "~930 students"
-  next to a payload that says cohort_size=94), (3) earlier PRs in the
-  area updated copy / historical-rate language but never wired the
-  headline integer to the payload key, (4) other surfaces on the same
-  page DO read the payload correctly (proves the wiring pattern exists)
-  but specific tiles were missed during a redesign carve-up.
-  Distinct from `baked-payload-stale-after-merge` (producer didn't
-  re-run) and from `cloud-run-results-bq-postsync` (write race) — this
-  is the inverse: the producer has been correct for a long time, the
-  CONSUMER never connected to it. Provides the "for each rendered
-  number on every audit page, classify as payload-derived / hardcoded /
-  mock-data" diagnostic + the fix-shape (template variable wiring,
-  zero data-pipeline change).
-author: wan-huiyan + Claude Code
-version: 1.0.0
-date: 2026-05-07
----
-
 # Template hardcoded literal vs existing payload
 
 ## Problem
 
 The dashboard / page / report renders a stale headline number. Common reaction: "the bake must be broken" or "the deploy must not have shipped." Both wrong. The bake has been producing the correct value for weeks; the template just never read it. The literal sits in HTML next to a payload accessor it never references.
 
-This is silent. No error. No broken build. The page renders. Numbers off by 2.5×–10×. Counselors export the cohort thinking "930 to call" and Salesforce shows 94.
+This is silent. No error. No broken build. The page renders. Numbers can be off many times over, and people act on them.
 
 ## Context / Trigger Conditions
 
@@ -37,9 +12,9 @@ All of:
 
 1. The page reads a baked / cached / pre-aggregated payload table for SOME of its content (KPI tiles, charts, etc.). Other surfaces work correctly.
 2. The audit shows a specific tile / cell / heading rendering a value that does NOT match the payload row's value.
-3. The template source for that tile shows a literal (e.g. `~930`, `162 enrollment signals`, `9,747 deduped`), not a `{{ variable }}` accessor.
+3. The template source for that tile shows a literal (e.g. `~500`, `40 input signals`, `8,000 deduped`), not a `{{ variable }}` accessor.
 4. `git blame` on the literal points at an old PR that mass-edited copy; subsequent PRs in the area touched OTHER content (historical rates, headline wording, layout) but never came back to wire the headline integer.
-5. A SISTER tile on the SAME page (e.g. A8, A9 in a series A1–A9) DOES read the payload correctly — proves the wiring pattern is supported, just unused for the broken tiles.
+5. A SISTER tile on the SAME page (e.g. T8, T9 in a series T1–T9) DOES read the payload correctly — proves the wiring pattern is supported, just unused for the broken tiles.
 
 The strongest signal: the audit can produce a per-tile table where columns are `Element / Source (template-literal vs payload-derived) / Claimed / Actual (BQ)` — and ALL the offenders cluster at "template-literal" while the OK ones are "payload-derived."
 
@@ -51,13 +26,13 @@ Don't fix the first one you find. Do a per-tile classification first:
 
 ```
 | Element              | Source           | Claimed | Actual (payload) | Verdict |
-| A1 cohort tile       | hardcoded        | ~930    | 94               | ❌      |
-| A2 cohort tile       | hardcoded        | ~290    | 295              | ✅ ish  |
-| A8 lede              | payload-derived  | (live)  | 795              | ✅      |
-| A9 metric            | payload-derived  | (live)  | 2,376            | ✅      |
+| T1 cohort tile       | hardcoded        | ~500    | 60               | ❌      |
+| T2 cohort tile       | hardcoded        | ~200    | 204              | ✅ ish  |
+| T8 lede              | payload-derived  | (live)  | 610              | ✅      |
+| T9 metric            | payload-derived  | (live)  | 1,480            | ✅      |
 ```
 
-The pattern is clear: A1–A7 are unwired; A8/A9 already work. The fix is "extend the wiring pattern A8/A9 use to A1–A7."
+The pattern is clear: T1–T7 are unwired; T8/T9 already work. The fix is "extend the wiring pattern T8/T9 use to T1–T7."
 
 ### Step 2: Confirm the payload exists and is fresh
 
@@ -66,7 +41,7 @@ The pattern is clear: A1–A7 are unwired; A8/A9 already work. The fix is "exten
 SELECT payload_key, scoring_date, built_at,
        JSON_VALUE(payload, '$.cohort_size') AS cohort_size
 FROM `proj.dataset.payload_table`
-WHERE payload_key LIKE 'actions_cohort_top25__%'
+WHERE payload_key LIKE 'tile_name__%'
   AND scoring_date = (SELECT MAX(scoring_date) FROM `proj.dataset.payload_table`);
 ```
 
@@ -84,7 +59,7 @@ Two paths:
 # app.py (or equivalent)
 def page_route():
     cohort_sizes = {
-        aid: _cohort_size(aid) for aid in ("a1", "a2", "a3", "a4", "a5")
+        aid: _cohort_size(aid) for aid in ("t1", "t2", "t3", "t4", "t5")
     }
     return render_template("page.html", cohort_sizes=cohort_sizes, ...)
 ```
@@ -92,8 +67,8 @@ def page_route():
 ```html
 <!-- page.html -->
 <div class="metric-cohort">
-  <strong>{% if cohort_sizes and cohort_sizes.a1 %}{{ "{:,}".format(cohort_sizes.a1) }}{% else %}—{% endif %}</strong>
-  students
+  <strong>{% if cohort_sizes and cohort_sizes.t1 %}{{ "{:,}".format(cohort_sizes.t1) }}{% else %}—{% endif %}</strong>
+  customers
 </div>
 ```
 
@@ -103,7 +78,7 @@ def page_route():
 
 ### Step 4: Update tests for the SHAPE, not the literal
 
-If a test asserted on the literal `~930`, it was already wrong (it pinned the bug). Update tests to assert that:
+If a test asserted on the literal `~500`, it was already wrong (it pinned the bug). Update tests to assert that:
 
 1. The page renders SOME number (not a dash), proving the wiring works.
 2. Optionally: the rendered number matches a fixture / mock payload with a known value.
@@ -122,25 +97,20 @@ Good signal: when reviewing a redesign-cluster PR chain in `git log`, ask "which
 - Targeted test suite green (page renders without crashing, renders the wired variable).
 - Visual smoke against the rendered page (localhost or deployed) confirms the headline integer matches BQ.
 
-## Example
-
-**Setup:** Multi-PR redesign of an `/actions` page on a propensity-modelling dashboard shipped 8 PRs over 2 weeks. Audit found 5 of 9 metric tiles (call them `A1`/`A3`/`A4`/`A5`) render `~930 / ~325 / ~412 / ~7,500` while live cohort sizes from the existing payload key `actions_cohort_top25__a{N}` are `94 / 52 / 3,233 / 2,984`. The remaining tiles (`A8`/`A9`) render the live `n_total` correctly — proves the wiring pattern works for some tiles, just not all.
-
-**Fix:** ~30 LoC change. Route handler loaded `cohort_sizes` dict from the existing payload accessor; template replaced 5 literals with `{{ cohort_sizes.aN }}`. No bake change. No data pipeline change. Single PR.
-
-**Result:** `A1` was 10× overstated; daily-user exports of the cohort now match the source CRM. Hero stat "9,747 deduped" — also unverifiable — replaced with live sum across cohorts (with caveat "summed across cohorts; some may overlap" rather than the false "deduped" claim).
-
 ## Notes
 
 - **Always classify before fixing.** The temptation is to fix the first wrong number you see. But the audit table reveals whether this is a wiring problem (5+ tiles unwired, fix pattern is the same) or a single rendering bug (one tile, different fix shape). The classification step is what makes this scalable.
 
 - **Naming the caveat matters.** If the original literal said "deduped across cohorts" and your sum is NOT deduped, don't keep the word "deduped." Rename it ("summed across cohorts (some may overlap)"). The audit will flag the language drift; don't ship the new number under the old caption's claim.
 
-- **A4-shaped pattern: literal describes the wrong cohort.** Worst case found in this audit — A4's literal `~412` was the *fresh* baseline from a historical analysis, but the SQL filter behind A4 targets *stale* (>60d) cohorts (live n=3,233). The literal was off AND it described the inverse cohort of what the action targets. Fix: wire to live cohort_size, then in PR description note that the framing may need a follow-up review.
+- **The literal may describe a different group.** A typed-in number can come from an
+  old one-off analysis of one group while the query behind the tile counts another,
+  even the opposite one. Read the query, not only the number, and say in the fix
+  whether the caption needs to change too.
 
 - **Sister patterns:**
   - `baked-payload-stale-after-merge` — producer didn't re-run after a code change.
   - `bq-loadjob-json-column-double-encode` — bake-time shape bug.
   - This skill — consumer never connected to a correct producer.
 
-- The diagnostic table format (Element / Source / Claimed / Actual / Verdict) is the same one used by [`whole-dashboard-factcheck-via-parallel-cluster-agents`](../whole-dashboard-factcheck-via-parallel-cluster-agents/SKILL.md) (sister skill in this toolkit) for the audit phase. The classification result of that audit IS the work-list for this skill's fix step.
+- The diagnostic table format (Element / Source / Claimed / Actual / Verdict) is the same one used by [the large-dashboard audit](cluster-audit.md). Its result is the work list for the fix.
