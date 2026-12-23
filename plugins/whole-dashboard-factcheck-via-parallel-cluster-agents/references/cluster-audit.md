@@ -152,7 +152,7 @@ The audit's value is verifiable post-hoc:
 
 - **Don't dispatch a 4th "synthesize across clusters" subagent.** Synthesis benefits from knowing the user's voice + product priorities; it's a main-context task, not a delegate-able one. The 3 cluster agents do the data-lifting; the main agent does the editorial judgment.
 
-- **Always include a "What's solid" section.** Pure-negative reports erode trust in the audit's calibration. Naming what works ("baked KPIs match BQ exactly", "diagnostics floor logic correct", "AI Insights numbers are arithmetically right — only the labels are wrong") makes the negative finds credible.
+- **Always include a "What's solid" section.** Pure-negative reports erode trust in the audit's calibration. Naming what works ("baked KPIs match BQ exactly", "diagnostics floor logic correct", "generated summary numbers are arithmetically right — only the labels are wrong") makes the negative finds credible.
 
 - **The other references:** [typed-in-numbers.md](typed-in-numbers.md) for a number the page types in while the data says otherwise; [label-vs-sql.md](label-vs-sql.md) for a label that does not match its query.
 
