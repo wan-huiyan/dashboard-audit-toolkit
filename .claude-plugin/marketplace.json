@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-dashboard-audit-toolkit",
-  "description": "Synchronous toolkit for end-to-end audit of live data dashboards — parallel cluster agents methodology + the most common fix-shape + single-metric depth audit + the operational gotcha when you ship the fixes.",
+  "description": "Check every number and label on a dashboard against the database: element, source, claimed, actual, verdict.",
   "owner": {
     "name": "wan-huiyan"
   },
@@ -9,26 +9,8 @@
     {
       "name": "whole-dashboard-factcheck-via-parallel-cluster-agents",
       "source": "./plugins/whole-dashboard-factcheck-via-parallel-cluster-agents",
-      "description": "Audit a whole live data-dashboard for numbers correctness AND language fit in one synchronous ~30–45 min round of parallel research subagents — the methodology spine of this toolkit.",
-      "version": "1.0.0"
-    },
-    {
-      "name": "template-hardcoded-literal-vs-existing-payload",
-      "source": "./plugins/template-hardcoded-literal-vs-existing-payload",
-      "description": "Diagnose 'the page renders the wrong number even though the backend payload has been correct for months' — the most common fact-check fix-shape (consumer not wired to producer).",
-      "version": "1.0.0"
-    },
-    {
-      "name": "dashboard-metric-label-vs-sql-definition",
-      "source": "./plugins/dashboard-metric-label-vs-sql-definition",
-      "description": "Write precise client-facing definitions of dashboard KPIs by reading the backing SQL — not the display label, the variable name, or the column alias.",
-      "version": "1.0.0"
-    },
-    {
-      "name": "gh-squash-merge-closes-only-one-issue",
-      "source": "./plugins/gh-squash-merge-closes-only-one-issue",
-      "description": "GitHub auto-close on squash-merge only catches ONE issue per PR — the rest stay OPEN. Path A prevents; Path B recovers. The operational gotcha when shipping audit fix-bundles at scale.",
-      "version": "1.0.0"
+      "description": "Check every number and label on a dashboard against the database, and find the ones typed in by hand.",
+      "version": "2.0.0"
     }
   ]
 }
