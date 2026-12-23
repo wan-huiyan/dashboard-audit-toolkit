@@ -16,11 +16,15 @@ over synthetic data with two faults in it:
 | Total customers | typed in | 1,240 | 1,187 | WRONG NUMBER |
 | Active customers, last 30 days | query | 1,077 | 330 ordered in the last 30 days (the query counts everyone not unsubscribed) | WRONG LABEL |
 
-The other four tiles are correct. The tests confirm both faults and the four
-correct numbers. **This table was filled in by hand, not by a run of the skill**:
-no run is recorded yet, so this repository does not show that an agent finds them,
-or that it does better than asking for a plain review. See
-[examples/worked-example.md](examples/worked-example.md) to try it.
+The other four tiles are correct, and the tests confirm the faults and the four
+correct numbers.
+
+**One recorded run with the skill found both faults**
+([report](examples/runs/with-the-skill.md)). **So did one run of a plain "check this
+dashboard before I show it to a client"** ([report](examples/runs/plain-request.md)).
+On a page this small the skill gives you a row for every element and the queries to
+re-run, not a better catch rate. Whether it finds more on a large dashboard has not
+been tested. See [examples/worked-example.md](examples/worked-example.md) to try it.
 
 ## Install
 

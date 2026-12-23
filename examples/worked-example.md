@@ -1,8 +1,8 @@
 # Worked example on the sample dashboard
 
-**Filled in by hand by the author, who put the two faults there.** It shows the
-output format and what the faults are. It is not a recorded run of the skill, so
-it says nothing about whether an agent finds them.
+**The answer key, filled in by the author, who put the two faults there.** For what
+an agent actually reported, see the two recorded runs:
+[with the skill](runs/with-the-skill.md) and [a plain request](runs/plain-request.md).
 
 The page is [sample-dashboard/dashboard.html](sample-dashboard/dashboard.html),
 data is synthetic, "today" is 2026-12-01.
